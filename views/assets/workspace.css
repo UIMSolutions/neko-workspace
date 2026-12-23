@@ -1,0 +1,86 @@
+/* Neko-Workspace – Layout mit einklappbaren Seitenleisten (tabler.io) */
+:root { --wk-top: 3.5rem; --wk-left-w: 17rem; --wk-right-w: 17rem; }
+.wk-topbar { position: sticky; top: 0; z-index: 1035; min-height: var(--wk-top); border-bottom: 1px solid var(--tblr-border-color); background: var(--tblr-bg-surface); }
+.wk-search { max-width: 30rem; }
+.wk-skip { position: absolute; left: .5rem; top: .5rem; z-index: 2000; }
+.wk-shell { display: flex; align-items: stretch; min-height: calc(100vh - var(--wk-top)); }
+.wk-main { flex: 1 1 auto; min-width: 0; padding: 1.5rem 0 3rem; outline: none; }
+.wk-sidebar {
+  position: sticky; top: var(--wk-top); height: calc(100vh - var(--wk-top)); overflow-y: auto;
+  background: var(--tblr-bg-surface); padding: 1rem .75rem; font-size: .875rem;
+  transition: margin .2s ease, transform .2s ease, visibility .2s;
+}
+.wk-left { flex: 0 0 var(--wk-left-w); width: var(--wk-left-w); border-right: 1px solid var(--tblr-border-color); }
+.wk-right { flex: 0 0 var(--wk-right-w); width: var(--wk-right-w); border-left: 1px solid var(--tblr-border-color); }
+body.wk-left-collapsed .wk-left { margin-left: calc(-1 * var(--wk-left-w)); visibility: hidden; }
+body.wk-right-collapsed .wk-right { margin-right: calc(-1 * var(--wk-right-w)); visibility: hidden; }
+.wk-toggle[aria-expanded="false"] { opacity: .65; }
+.wk-backdrop { display: none; }
+
+/* Navigation */
+.wk-nav-link { display: flex; gap: .5rem; align-items: center; padding: .35rem .5rem; border-radius: var(--tblr-border-radius); color: var(--tblr-body-color); text-decoration: none; }
+.wk-nav-link:hover { background: var(--tblr-bg-surface-secondary); text-decoration: none; }
+.wk-nav-link.active { background: var(--tblr-primary-lt); color: var(--tblr-primary); font-weight: 600; }
+.wk-nav-icon { width: 1.25rem; text-align: center; }
+.wk-nav-heading { margin: 1rem .5rem .25rem; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tblr-secondary); }
+.wk-nav-empty { padding: .25rem .5rem; color: var(--tblr-secondary); }
+.wk-nav-sub { margin: .1rem 0 .5rem 1rem; padding-left: .5rem; border-left: 1px solid var(--tblr-border-color); }
+.wk-tree ul { list-style: none; margin: 0; padding-left: .75rem; }
+.wk-tree > ul { padding-left: .25rem; }
+.wk-tree li a { display: block; padding: .15rem .25rem; border-radius: 4px; color: var(--tblr-body-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-tree li a.active { background: var(--tblr-primary-lt); color: var(--tblr-primary); font-weight: 600; }
+
+/* Rechte Seitenleiste */
+.wk-panel + .wk-panel { margin-top: 1.25rem; }
+.wk-panel-title { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tblr-secondary); margin-bottom: .5rem; }
+.wk-list { list-style: none; padding: 0; margin: 0; }
+.wk-list li + li { margin-top: .5rem; }
+.wk-toc ul { list-style: none; padding-left: 0; margin: 0; }
+.wk-toc a { display: block; padding: .1rem 0; color: var(--tblr-body-color); }
+.wk-meta dt { font-weight: 600; color: var(--tblr-secondary); font-size: .75rem; }
+.wk-meta dd { margin: 0 0 .5rem; }
+
+/* Inhalt */
+.markdown img { max-width: 100%; }
+.markdown table { width: 100%; margin: 1rem 0; }
+.markdown table td, .markdown table th { border: 1px solid var(--tblr-border-color); padding: .4rem .6rem; }
+.markdown pre { background: var(--tblr-bg-surface-secondary); padding: .75rem; border-radius: 4px; overflow: auto; }
+.markdown blockquote { border-left: 4px solid var(--tblr-border-color); padding-left: 1rem; color: var(--tblr-secondary); }
+.markdown h1, .markdown h2, .markdown h3 { margin-top: 1.5rem; scroll-margin-top: calc(var(--wk-top) + 1rem); }
+.wk-perm-grid th, .wk-perm-grid td { text-align: center; vertical-align: middle; }
+.wk-perm-grid th:first-child, .wk-perm-grid td:first-child { text-align: left; min-width: 16rem; }
+.wk-dropzone { border: 2px dashed var(--tblr-border-color); border-radius: var(--tblr-border-radius); padding: 1rem; }
+.wk-dropzone.drag { border-color: var(--tblr-primary); background: var(--tblr-primary-lt); }
+
+/* Mobil: Seitenleisten als Overlay */
+@media (max-width: 991.98px) {
+  .wk-sidebar { position: fixed; top: var(--wk-top); bottom: 0; height: auto; z-index: 1032; margin: 0 !important; box-shadow: var(--tblr-box-shadow-dropdown, 0 .5rem 1rem rgba(0,0,0,.15)); visibility: hidden; }
+  .wk-left { left: 0; transform: translateX(-100%); }
+  .wk-right { right: 0; transform: translateX(100%); }
+  body.wk-left-open .wk-left, body.wk-right-open .wk-right { transform: none; visibility: visible; }
+  body.wk-left-open .wk-backdrop, body.wk-right-open .wk-backdrop { display: block; position: fixed; inset: var(--wk-top) 0 0 0; background: rgba(0,0,0,.35); z-index: 1031; }
+}
+@media print { .wk-sidebar, .wk-topbar, .wk-skip { display: none !important; } .wk-main { padding: 0; } }
+
+/* Einbettungen: PDF, draw.io, Mermaid */
+.wk-embed { margin: 1rem 0; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); background: var(--tblr-bg-surface); }
+.wk-embed > a { display: block; padding: 1rem; }
+.wk-pdf { display: flex; flex-direction: column; min-height: 240px; overflow: hidden; }
+.wk-pdf:fullscreen { background: var(--tblr-bg-surface); }
+.wk-pdf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: .35rem .5rem; border-bottom: 1px solid var(--tblr-border-color); background: var(--tblr-bg-surface-secondary); }
+.wk-pdf-info { padding: 0 .5rem; font-size: .8rem; color: var(--tblr-secondary); }
+.wk-pdf-stage { flex: 1; overflow: auto; text-align: center; padding: .75rem; background: #525659; outline: none; }
+.wk-pdf-stage canvas { box-shadow: 0 2px 8px rgba(0,0,0,.4); background: #fff; }
+.wk-drawio { padding: .5rem; overflow: auto; }
+.wk-drawio-frame { width: 100%; height: calc(100vh - 13rem); min-height: 480px; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); }
+pre.mermaid { background: transparent !important; text-align: center; }
+pre.mermaid.wk-mermaid-error { background: var(--tblr-danger-lt) !important; text-align: left; }
+.wk-src { white-space: pre-wrap; font-size: .8rem; }
+
+/* Marke Neko-Workspace */
+.wk-brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 400; }
+.wk-brand img { border-radius: 7px; flex: none; }
+.wk-brand-text { letter-spacing: -.01em; color: #1b2a4a; }
+.wk-brand-text b { font-weight: 800; }
+[data-bs-theme="dark"] .wk-brand-text { color: inherit; }
+@media (max-width: 575.98px) { .wk-brand-text { display: none; } }

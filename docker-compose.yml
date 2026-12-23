@@ -1,0 +1,17 @@
+services:
+  neko-workspace:
+    build: .
+    image: neko-workspace:latest
+    ports:
+      - "8080:8080"
+    environment:
+      NEKO_DB: /data/neko-workspace.db
+      NEKO_STORAGE: /data/files
+      NEKO_LANG: "de"               # Standardsprache: de | en
+      NEKO_OPEN_REGISTRATION: "1"   # "0" = nur der erste Benutzer darf sich registrieren
+      # NEKO_SECURE_COOKIES: "1"    # nur hinter HTTPS
+    volumes:
+      - neko-workspace-data:/data
+    restart: unless-stopped
+volumes:
+  neko-workspace-data: {}

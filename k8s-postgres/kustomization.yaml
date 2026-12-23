@@ -1,0 +1,34 @@
+# 3 Replikas gegen ein vorhandenes PostgreSQL (Secret neko-workspace-db, siehe README).
+# Die Dateiablage liegt unter /data/files und muss von allen Replikas geteilt werden:
+# dafür braucht es eine StorageClass mit ReadWriteMany (z. B. NFS, CephFS, Azure Files, EFS).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: neko-workspace
+      spec:
+        replicas: 3
+        strategy:
+          $retainKeys: ["type"]
+          type: RollingUpdate
+  - patch: |-
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: neko-workspace-data
+      spec:
+        accessModes: ["ReadWriteMany"]
+        # storageClassName: nfs-client   # an den Cluster anpassen
+  - patch: |-
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: neko-workspace
+        annotations:
+          nginx.ingress.kubernetes.io/affinity: cookie
+          nginx.ingress.kubernetes.io/session-cookie-name: neko-workspace-route

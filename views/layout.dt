@@ -1,0 +1,58 @@
+doctype html
+html(lang=vm.langCode)
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width, initial-scale=1")
+		title #{vm.title} – Neko-Workspace
+		link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
+		link(rel="icon", type="image/svg+xml", href="/assets/logo.svg")
+		meta(name="theme-color", content="#1864ab")
+		link(rel="stylesheet", href="/assets/workspace.css")
+		script(src="https://unpkg.com/htmx.org@1.9.12")
+	body(data-left-default=(vm.leftCollapsed ? "collapsed" : "open"), data-right-default=(vm.rightCollapsed ? "collapsed" : "open"), data-has-right=(vm.hasRight ? "1" : "0"))
+		a.visually-hidden-focusable.wk-skip(href="#wk-content")= vm.t("Zum Inhalt springen")
+		header.navbar.navbar-expand.d-print-none.wk-topbar
+			.container-fluid.flex-nowrap
+				button#wk-toggle-left.btn.btn-icon.btn-ghost-secondary.wk-toggle(type="button", aria-controls="wk-left", aria-expanded="true", title=vm.t("Navigation ein-/ausblenden ([)"), aria-label=vm.t("Navigation ein-/ausblenden"))
+					span(aria-hidden="true") ☰
+				a.navbar-brand.ms-2.me-3.wk-brand(href="/", aria-label="Neko-Workspace")
+					img(src="/assets/logo.svg", width="28", height="28", alt="")
+					span.wk-brand-text
+						b Neko
+						| -Workspace
+				form.d-none.d-md-flex.flex-grow-1.wk-search(action="/search", method="get", role="search")
+					input.form-control(name="q", type="search", placeholder=vm.t("Suchen…"), value=vm.q, aria-label=vm.t("Suchen…"))
+				.ms-auto.d-flex.align-items-center.gap-2
+					.btn-group.btn-group-sm(role="group", aria-label=vm.t("Sprache"))
+						a.btn.btn-sm(href=vm.langUrl("de"), class=(vm.langCode == "de" ? "btn-primary" : ""), hreflang="de", lang="de") DE
+						a.btn.btn-sm(href=vm.langUrl("en"), class=(vm.langCode == "en" ? "btn-primary" : ""), hreflang="en", lang="en") EN
+					- if (vm.c.who.anonymous)
+						a.btn.btn-sm.btn-primary(href="/login")= vm.t("Anmelden")
+					- else
+						.dropdown
+							a.btn.btn-sm.dropdown-toggle(href="#", data-bs-toggle="dropdown", aria-expanded="false")
+								span #{vm.displayName}
+								- if (vm.c.who.admin)
+									span.badge.bg-red-lt.ms-1 Admin
+							.dropdown-menu.dropdown-menu-end
+								a.dropdown-item(href="/files")= vm.t("Meine Dateien")
+								a.dropdown-item(href="/account")= vm.t("Mein Konto")
+								.dropdown-divider
+								form(method="post", action="/logout")
+									input(type="hidden", name="csrf", value=vm.c.csrf)
+									button.dropdown-item(type="submit")= vm.t("Abmelden")
+					- if (vm.hasRight)
+						button#wk-toggle-right.btn.btn-icon.btn-ghost-secondary.wk-toggle(type="button", aria-controls="wk-right", aria-expanded="true", title=vm.t("Seitenleiste ein-/ausblenden (])"), aria-label=vm.t("Seitenleiste ein-/ausblenden"))
+							span(aria-hidden="true") ☷
+		.wk-shell
+			aside#wk-left.wk-sidebar.wk-left.d-print-none(aria-label=vm.t("Navigation"))
+				!= vm.leftNav
+			main#wk-content.wk-main(tabindex="-1")
+				div(class=(vm.wide ? "container-fluid" : "container-xl"))
+					!= vm.content
+			- if (vm.hasRight)
+				aside#wk-right.wk-sidebar.wk-right.d-print-none(aria-label=vm.t("Seitenleiste"))
+					!= vm.rightPanel
+		#wk-backdrop.wk-backdrop
+		script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js")
+		script(src="/assets/workspace.js")

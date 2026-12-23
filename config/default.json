@@ -1,0 +1,22 @@
+{
+  "port": 8080,
+  "bindAddresses": ["0.0.0.0"],
+  "logLevel": "info",
+  "openRegistration": true,
+  "secureCookies": false,
+  "defaultLanguage": "de",
+  "defaultRole": "author",
+  "database": {
+    "path": "neko-workspace.db",
+    "url": ""
+  },
+  "tls": {
+    "certFile": "",
+    "keyFile": ""
+  },
+  "storage": {
+    "path": "data/files",
+    "maxUploadMb": 50,
+    "quotaMb": 0
+  }
+}

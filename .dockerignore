@@ -1,0 +1,7 @@
+.dub
+.git
+neko-workspace
+*.db
+*.zip
+k8s
+docker-compose.yml

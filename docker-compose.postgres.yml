@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: neko
+      POSTGRES_DB: neko
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?bitte POSTGRES_PASSWORD setzen}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "neko"]
+      interval: 5s
+      retries: 10
+  neko-workspace:
+    environment:
+      NEKO_DATABASE_URL: postgresql://neko:${POSTGRES_PASSWORD}@db:5432/neko
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pg-data: {}

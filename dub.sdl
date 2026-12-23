@@ -1,0 +1,23 @@
+name "neko-workspace"
+description "Confluence-ähnliches Wiki mit vibe.d – Clean/Hexagonal Architecture, tabler.io, SQLite/PostgreSQL"
+license "proprietary"
+dependency "vibe-d" version="~>0.10.7"
+dependency "d2sqlite3" version="~>1.0.0"
+dependency "uim-foundation" version="~>0.2.0"
+dependency "uim-framework" version="~>26.12.3"
+subConfiguration "d2sqlite3" "all-included"
+libs "pq"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "views"
+configuration "application" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+}
+configuration "unittest" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+	sourcePaths "tests"
+	importPaths "tests"
+	stringImportPaths "source"
+}

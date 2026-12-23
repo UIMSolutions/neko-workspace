@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="Neko-Workspace">
+  <title>Neko-Workspace</title>
+  <svg width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="nw-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c6ef5"/>
+      <stop offset="1" stop-color="#1864ab"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#nw-bg)"/>
+  <!-- Katze: Ohren und Kopf, schaut über die Seite -->
+  <path d="M15.5 27 L16 8.5 Q16.3 7 17.6 7.8 L27.5 14.6 Q32 13.4 36.5 14.6 L46.4 7.8 Q47.7 7 48 8.5 L48.5 27 Z" fill="#f59f00"/>
+  <ellipse cx="32" cy="26.5" rx="17" ry="12.5" fill="#f59f00"/>
+  <path d="M19.2 11.6 L25 15.8 Q21.6 17.4 19.6 19.6 Z M44.8 11.6 L39 15.8 Q42.4 17.4 44.4 19.6 Z" fill="#ffc9c9"/>
+  <path d="M28 15.4 L29 20 M32 14.8 L32 19.6 M36 15.4 L35 20" stroke="#e8590c" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="25.5" cy="25" rx="2.4" ry="2.9" fill="#1b2a4a"/>
+  <ellipse cx="38.5" cy="25" rx="2.4" ry="2.9" fill="#1b2a4a"/>
+  <circle cx="26.3" cy="24" r=".85" fill="#fff"/>
+  <circle cx="39.3" cy="24" r=".85" fill="#fff"/>
+  <path d="M30.4 28.6 L33.6 28.6 L32 30.2 Z" fill="#e64980" stroke="#e64980" stroke-width=".8" stroke-linejoin="round"/>
+  <!-- Seite mit Eselsohr -->
+  <path d="M11 33 Q11 31 13 31 L51 31 Q53 31 53 33 L53 49 L46 56 L13 56 Q11 56 11 54 Z" fill="#fff"/>
+  <path d="M53 49 L47.5 49 Q46 49 46 50.5 L46 56 Z" fill="#d0ebff"/>
+  <path d="M18 40 H46 M18 45.5 H46 M18 51 H36" stroke="#a5d8ff" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Pfoten auf der Seitenkante -->
+  <ellipse cx="22.5" cy="31.6" rx="4.6" ry="3.3" fill="#f59f00"/>
+  <ellipse cx="41.5" cy="31.6" rx="4.6" ry="3.3" fill="#f59f00"/>
+  <path d="M21 32.2 V34.2 M24 32.2 V34.2 M40 32.2 V34.2 M43 32.2 V34.2" stroke="#e8590c" stroke-width="1" stroke-linecap="round"/>
+</svg>
+  <text x="78" y="42" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" fill="#1b2a4a"><tspan font-weight="800">Neko</tspan><tspan font-weight="400" fill="#1864ab">-Workspace</tspan></text>
+</svg>

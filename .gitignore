@@ -1,0 +1,6 @@
+.yamlink/
+.dub/
+neko-workspace
+neko-workspace-test-*
+*.db
+data/files/

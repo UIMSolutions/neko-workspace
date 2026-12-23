@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: neko-workspace
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 52m   # Dateiablage bis 50 MB (NEKO_MAX_UPLOAD_MB)
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["wiki.example.org"]
+      secretName: neko-workspace-tls
+  rules:
+    - host: wiki.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: neko-workspace
+                port:
+                  name: http

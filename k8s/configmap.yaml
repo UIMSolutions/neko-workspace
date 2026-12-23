@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: neko-workspace-config
+data:
+  NEKO_DB: /data/neko-workspace.db
+  NEKO_STORAGE: /data/files      # Dateiablage (Inhalte); Metadaten liegen in der Datenbank
+  NEKO_LANG: "de"               # Standardsprache der Oberfläche: de | en
+  NEKO_MAX_UPLOAD_MB: "50"
+  NEKO_PORT: "8080"
+  NEKO_OPEN_REGISTRATION: "1"   # "0" = nur der erste Benutzer darf sich registrieren
+  NEKO_SECURE_COOKIES: "1"      # Zugriff erfolgt über HTTPS (Ingress)
