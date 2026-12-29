@@ -29,6 +29,7 @@ struct WebServices
     AdminService admin;
     FileService files;
     Lang defaultLang = Lang.de;
+    string projectsOrigin;
 }
 
 /// Pro Anfrage: wer ist angemeldet, CSRF-Token der Session, Sprache und Pfad.
@@ -219,6 +220,9 @@ abstract class WebBase
         n.put(navItem("/help/macros", "❓", c.t("Makros & Diagramme"), o.section == "help"));
         if (!c.who.anonymous)
             n.put(navItem("/files", "🗂️", c.t("Meine Dateien"), o.section == "files"));
+
+        if (!c.who.anonymous && s.projectsOrigin.length)
+            n.put(navItem("/calendar", "📅", c.t("Projektkalender"), o.section == "calendar"));
 
         Space[] spaces;
         try

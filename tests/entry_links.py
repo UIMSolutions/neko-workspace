@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory() as work:
             result = request("/apps/wiki" + suffix + "?next=/other")
             assert result[:2] == (302, "/"), result[:2]
         assert request("/apps/wiki/extra")[0] == 404
+        assert b'href="/calendar"' not in body
+        for suffix in ("", "/"):
+            assert request("/apps/calendar" + suffix + "?origin=/other")[:2] == (302, "/calendar")
+        assert request("/calendar")[0] == 303
     finally:
         server.terminate()
         server.wait(timeout=10)

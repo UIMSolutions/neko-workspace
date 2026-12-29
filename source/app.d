@@ -75,7 +75,7 @@ void main()
         seed();
 
     auto router = new URLRouter;
-    registerWebRoutes(router, WebServices(wiki, auth, admin, fileService, parseLang(cfg.defaultLanguage)));
+    registerWebRoutes(router, WebServices(wiki, auth, admin, fileService, parseLang(cfg.defaultLanguage), cfg.projectsOrigin));
 
     auto settings = new HTTPServerSettings;
     settings.port = cfg.port;

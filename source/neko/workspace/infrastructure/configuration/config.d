@@ -16,6 +16,7 @@ struct AppConfig
     ushort port = 8080;
     string[] bindAddresses = ["0.0.0.0"];
     string databasePath = "neko-workspace.db";      /// SQLite-Datei (":memory:" für flüchtigen Betrieb)
+    string projectsOrigin;
     string databaseUrl;                    /// PostgreSQL-URL; gesetzt -> PostgreSQL statt SQLite
     bool openRegistration = true;
     bool secureCookies;                    /// Cookie-Flag "Secure" (hinter HTTPS)
@@ -39,6 +40,8 @@ AppConfig loadConfig(string delegate(string, string) @safe env = null)
     if (file.length && exists(file))
         applyJson(c, parseJsonString(readText(file), file));
     applyEnv(c, env);
+    if (c.projectsOrigin.length && !validCalendarOrigin(c.projectsOrigin))
+        throw new Exception("Ungültige NEKO_PROJECTS_ORIGIN");
     return c;
 }
 
@@ -65,6 +68,7 @@ void applyJson(ref AppConfig c, Json j) @trusted
     }
     if (j.type != Json.Type.object)
         return;
+    c.projectsOrigin = get(j, "projectsOrigin", c.projectsOrigin);
     c.port = get(j, "port", c.port);
     c.bindAddresses = get(j, "bindAddresses", c.bindAddresses);
     c.openRegistration = get(j, "openRegistration", c.openRegistration);
@@ -102,6 +106,7 @@ private bool flag(string v)
 void applyEnv(ref AppConfig c, string delegate(string, string) @safe env)
 {
     string v(string k) { return env(k, "").strip; }
+    if (v("NEKO_PROJECTS_ORIGIN").length) c.projectsOrigin = v("NEKO_PROJECTS_ORIGIN");
     if (v("NEKO_PORT").length) c.port = v("NEKO_PORT").to!ushort;
     if (v("NEKO_BIND").length) c.bindAddresses = v("NEKO_BIND").split(",");
     if (v("NEKO_DB").length) c.databasePath = v("NEKO_DB");
@@ -133,4 +138,42 @@ unittest
     e["NEKO_LANG"] = "fr";
     applyEnv(c, (string k, string d) @safe => e.get(k, d));
     assert(c.defaultLanguage == "de");
+}
+
+/// A single HTTPS origin. Never interpret a path, wildcard or CSP directive as an origin.
+private bool validCalendarOrigin(string origin) @safe
+{
+    import std.algorithm : startsWith;
+    import std.string : split;
+    if (!origin.startsWith("https://")) return false;
+    auto parts = origin[8 .. $].split(":");
+    if (!parts.length || parts.length > 2 || !parts[0].length || parts[0].length > 253) return false;
+    foreach (label; parts[0].split("."))
+    {
+        if (!label.length || label.length > 63 || label[0] == '-' || label[$-1] == '-') return false;
+        foreach (c; label)
+            if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-'))
+                return false;
+    }
+    if (parts.length == 2)
+    {
+        if (!parts[1].length || parts[1].length > 5) return false;
+        uint port;
+        foreach (c; parts[1])
+        {
+            if (c < '0' || c > '9') return false;
+            port = port * 10 + c - '0';
+        }
+        if (!port || port > 65535) return false;
+    }
+    return true;
+}
+
+unittest
+{
+    assert(validCalendarOrigin("https://host.example:8443"));
+    assert(validCalendarOrigin("https://host.example"));
+    foreach (bad; ["", "http://host", "https://", "https://host/", "https://*.example",
+                   "https://user@host", "https://host:65536", "https://host; script-src *", "https://host\nX:1"])
+        assert(!validCalendarOrigin(bad));
 }
