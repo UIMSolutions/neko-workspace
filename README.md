@@ -4,6 +4,38 @@
 
 Start: `dub run` → http://localhost:8080  (erster registrierter Benutzer = Superuser)
 
+## Projektkalender
+
+`/apps/calendar` und `/apps/calendar/` öffnen nach der Workspace-Anmeldung die Seite
+`/calendar`. Sie zeigt im Monatsverlauf Start und Fälligkeit der offenen Aufgaben des
+**aktuell in Projects angemeldeten Kontos**. Beide Anmeldungen sind unabhängig.
+Bei Bedarf über „In Projects anmelden“ einloggen und den Kalender neu laden.
+Auf gemeinsam genutzten Geräten beide Sitzungen abmelden.
+
+Für die Einbettung zwei getrennte HTTPS-Hosts derselben Site verwenden. Die folgenden
+Beispielwerte durch die eigenen Adressen ersetzen, jeweils ohne Pfad oder abschließenden Schrägstrich.
+
+| Anwendung | Umgebungsvariable | Beispiel |
+|---|---|---|
+| Workspace | `NEKO_PROJECTS_ORIGIN` (JSON `projectsOrigin`) | `https://projects.example.org` |
+| Projects | `NEKO_WORKSPACE_ORIGIN` (JSON `web.workspaceOrigin`) | `https://workspace.example.org` |
+
+Sitzungscookies auf den jeweiligen Host beschränken und `NEKO_SECURE_COOKIES=true` in Workspace
+sowie `NEKO_SECURE_COOKIE=true` in Projects setzen. Den [Projects-Kalender](https://github.com/UIMSolutions/neko-projects#personal-project-calendar)
+im Reverse Proxy nur für den konfigurierten Workspace einbetten lassen. Ohne Konfiguration
+bleibt das Menü ausgeblendet und der Direktlink zeigt einen Hinweis.
+
+Der Browser lädt die Ansicht direkt von Projects. Workspace speichert keine Aufgaben.
+Bei sichtbarer Seite lädt der Kalender alle 60 Sekunden neu. Änderungen der Anmeldung
+oder Zuordnung wirken beim nächsten Abruf. Bei ausgeblendeter Seite, Offline-Meldung oder
+fehlgeschlagenem Abruf wird die Liste geleert. Die Ansicht benötigt JavaScript.
+
+Für den Integrationstest zuerst die Server mit LDC bauen (`dub build -c application --compiler=ldc2`
+in Workspace und `dub build -c server --compiler=ldc2` in Projects). Anschließend
+`python3 tests/project_calendar.py` mit Playwright und Chromium ausführen. Die Repos liegen
+nebeneinander oder `PROJECTS_ROOT` verweist auf den Projects-Checkout. Der Test simuliert
+die HTTPS-Adressen und nutzt zwei lokale Server mit temporären Datenbanken.
+
 ## Wiki-Direktlink
 
 `/apps/wiki` und `/apps/wiki/` führen zur bestehenden Space-Übersicht. Die Sichtbarkeit der Spaces richtet sich weiterhin nach den bisherigen Leserechten. Der neue Link übernimmt keine URL-Parameter.

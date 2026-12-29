@@ -32,6 +32,9 @@ class WikiController : WebBase
         // Keep authentication, access checks and navigation on the canonical home page.
         foreach (path; ["/apps/wiki", "/apps/wiki/"])
             r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/"); });
+        foreach (path; ["/apps/calendar", "/apps/calendar/"])
+            r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/calendar"); });
+        r.get("/calendar", wrap(&calendar));
         r.post("/spaces", wrap(&createSpace));
         r.get("/spaces/:key", wrap(&spaceHome));
         r.get("/spaces/:key/new", wrap(&newPageForm));
@@ -64,6 +67,29 @@ class WikiController : WebBase
         r.post("/attachments/:id/delete", wrap(&deleteAttachment));
         r.post("/preview", wrap(&preview));
         r.get("/search", wrap(&search));
+    }
+
+    void calendar(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        auto c = ctx(req, res);
+        if (c.who.anonymous) throw new UnauthorizedException();
+        auto title = c.t("Projektkalender");
+        auto body = `<h2 class="page-title mb-3">` ~ title ~ `</h2>`;
+        if (!s.projectsOrigin.length)
+            body ~= alertBox(c, c.t("Neko Projects ist nicht verbunden."), "info");
+        else
+        {
+            auto origin = e(s.projectsOrigin);
+            body ~= `<p><a target="_blank" rel="noopener noreferrer" href="` ~ origin ~ `/">`
+                ~ c.t("In Projects anmelden") ~ `</a> · `
+                ~ c.t("Eigene offene Aufgaben der aktuellen Projects-Sitzung. Nach der Anmeldung diese Seite neu laden.")
+                ~ `</p><iframe class="w-100 border-0" height="680" referrerpolicy="no-referrer" title="`
+                ~ title ~ `" src="` ~ origin ~ `/calendar?lang=` ~ code(c.lang) ~ `"></iframe>`;
+        }
+        PageOpts opts;
+        opts.section = "calendar";
+        opts.noRight = true;
+        page(res, c, title, body, opts);
     }
 
     // ---- Spaces -------------------------------------------------------
