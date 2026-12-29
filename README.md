@@ -4,6 +4,12 @@
 
 Start: `dub run` → http://localhost:8080  (erster registrierter Benutzer = Superuser)
 
+## Wiki-Direktlink
+
+`/apps/wiki` und `/apps/wiki/` führen zur bestehenden Space-Übersicht. Die Sichtbarkeit der Spaces richtet sich weiterhin nach den bisherigen Leserechten. Der neue Link übernimmt keine URL-Parameter.
+
+Nach `dub build -c application` prüft `python3 tests/entry_links.py` die Weiterleitung mit einem lokalen Server und einer temporären Datenbank.
+
 ## Umbenennung WikiD → Neko-Workspace
 - Programm `neko-workspace`, D-Paket `neko.workspace` (Quellen unter `source/neko/workspace/`, Tests unter `tests/neko/workspace/`).
 - Umgebungsvariablen heißen jetzt `NEKO_*` statt `WIKID_*` (z. B. `NEKO_DB`, `NEKO_PORT`, `NEKO_STORAGE`, `NEKO_DATABASE_URL`).
