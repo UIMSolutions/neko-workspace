@@ -29,6 +29,9 @@ class WikiController : WebBase
     {
         super(s);
         r.get("/", wrap(&index));
+        // Keep authentication, access checks and navigation on the canonical home page.
+        foreach (path; ["/apps/wiki", "/apps/wiki/"])
+            r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/"); });
         r.post("/spaces", wrap(&createSpace));
         r.get("/spaces/:key", wrap(&spaceHome));
         r.get("/spaces/:key/new", wrap(&newPageForm));

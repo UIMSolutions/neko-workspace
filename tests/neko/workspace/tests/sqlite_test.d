@@ -40,6 +40,7 @@ private Page samplePage(string id, string spaceKey = "DEV")
 unittest // Spaces inkl. Mitglieder
 {
     auto db = mem();
+    scope (exit) db.db.close();
     auto repo = new SqliteSpaceRepository(db);
     Role[string] m = ["ed": Role.editor, "vic": Role.viewer];
     repo.save(Space("DEV", "Dev", "Beschreibung", true, m));
@@ -61,6 +62,7 @@ unittest // Spaces inkl. Mitglieder
 unittest // Seiten: Roundtrip, Idempotenz, Listen, Layout
 {
     auto db = mem();
+    scope (exit) db.db.close();
     space(db);
     auto repo = new SqlitePageRepository(db);
     assert(repo.nextId() == "1");
@@ -96,6 +98,7 @@ unittest // Seiten: Roundtrip, Idempotenz, Listen, Layout
 unittest // Anhänge: Binärdaten, Kaskade beim Löschen der Seite
 {
     auto db = mem();
+    scope (exit) db.db.close();
     space(db);
     auto pages = new SqlitePageRepository(db);
     auto atts = new SqliteAttachmentRepository(db);
@@ -116,6 +119,7 @@ unittest // Anhänge: Binärdaten, Kaskade beim Löschen der Seite
 unittest // Benutzer
 {
     auto db = mem();
+    scope (exit) db.db.close();
     auto repo = new SqliteUserRepository(db);
     assert(repo.count() == 0 && !repo.exists("ed"));
     repo.save(User("ed", "Ed", "hash1", false));
@@ -128,6 +132,7 @@ unittest // Benutzer
 unittest // Vorlagen
 {
     auto db = mem();
+    scope (exit) db.db.close();
     space(db);
     auto repo = new SqliteTemplateRepository(db);
     assert(repo.nextId() == "1");
@@ -145,10 +150,12 @@ unittest // Migration: ältere Datenbank ohne Layout-Spalten wird beim Start erg
     scope (exit) if (exists(path)) remove(path);
     {
         auto old = Database(path);
+        scope (exit) old.close();
         old.run("CREATE TABLE pages(id TEXT PRIMARY KEY, space_key TEXT NOT NULL, parent_id TEXT NOT NULL);"
                 ~ "INSERT INTO pages VALUES('9','DEV','');");
     }
     auto db = new SqliteDb(path);
+    scope (exit) db.db.close();
     space(db);
     auto repo = new SqlitePageRepository(db);
     assert(repo.get("9").layout == PageLayout.init); // Altbestand: Standardlayout
@@ -162,6 +169,7 @@ unittest // Migration: ältere Datenbank ohne Layout-Spalten wird beim Start erg
 unittest // Ende-zu-Ende: Services auf SQLite mit echtem Passwort-Hasher
 {
     auto db = mem();
+    scope (exit) db.db.close();
     auto users = new SqliteUserRepository(db);
     auto auth = new AuthService(users, new SqliteRoleRepository(db), new IteratedSha256Hasher, true);
     auth.ensureBuiltinRoles();
@@ -194,6 +202,7 @@ unittest // Ende-zu-Ende: Services auf SQLite mit echtem Passwort-Hasher
 unittest // Seitenbeschränkungen: Roundtrip, Listen enthalten sie
 {
     auto db = mem();
+    scope (exit) db.db.close();
     space(db);
     auto repo = new SqlitePageRepository(db);
     auto p = samplePage("1");
@@ -211,6 +220,7 @@ unittest // Seitenbeschränkungen: Roundtrip, Listen enthalten sie
 unittest // Audit-Log: Filter, Reihenfolge, nur anhängen
 {
     auto db = mem();
+    scope (exit) db.db.close();
     auto log = new SqliteAuditLog(db);
     log.append(AuditEntry(Clock.currTime, "a", "page.create", "DEV", "1", "x"));
     log.append(AuditEntry(Clock.currTime, "b", "page.update", "HR", "2", "y"));
@@ -226,6 +236,7 @@ unittest // Audit-Log: Filter, Reihenfolge, nur anhängen
 unittest // Rollen, Benutzer mit Rollen/Sperre und Dateiablage auf SQLite
 {
     auto db = mem();
+    scope (exit) db.db.close();
     auto roles = new SqliteRoleRepository(db);
     roles.save(AccessRole("team", "Team", "", [Permission.fileUpload, Permission.auditRead], false));
     assert(roles.get("team").permissions == [Permission.fileUpload, Permission.auditRead]);
@@ -262,10 +273,12 @@ unittest // Migration: bestehende Benutzer bekommen die Rolle "author" und bleib
     scope (exit) if (exists(path)) remove(path);
     {
         auto old = Database(path);
+        scope (exit) old.close();
         old.run("CREATE TABLE users(name TEXT PRIMARY KEY, display_name TEXT NOT NULL, password_hash TEXT NOT NULL, is_admin INTEGER NOT NULL);"
                 ~ "INSERT INTO users VALUES('alt','Alt','h',0);");
     }
     auto db = new SqliteDb(path);
+    scope (exit) db.db.close();
     auto u = new SqliteUserRepository(db).get("alt");
     assert(u.roles == ["author"] && !u.disabled);
 }
