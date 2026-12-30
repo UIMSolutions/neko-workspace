@@ -34,6 +34,9 @@ class WikiController : WebBase
             r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/"); });
         foreach (path; ["/apps/calendar", "/apps/calendar/"])
             r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/calendar"); });
+        foreach (path; ["/apps/emails", "/apps/emails/"])
+            r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/mail"); });
+        r.get("/mail", wrap(&mailbox));
         r.get("/calendar", wrap(&calendar));
         r.post("/spaces", wrap(&createSpace));
         r.get("/spaces/:key", wrap(&spaceHome));
@@ -67,6 +70,29 @@ class WikiController : WebBase
         r.post("/attachments/:id/delete", wrap(&deleteAttachment));
         r.post("/preview", wrap(&preview));
         r.get("/search", wrap(&search));
+    }
+
+    void mailbox(HTTPServerRequest req, HTTPServerResponse res)
+    {
+        auto c = ctx(req, res);
+        if (c.who.anonymous) throw new UnauthorizedException();
+        if (!s.mail.visible(c.who.name))
+        {
+            res.headers["Cache-Control"] = "no-store";
+            res.writeBody("Not found", HTTPStatus.notFound, "text/plain");
+            return;
+        }
+        auto title = c.t("Postfach");
+        auto body = `<h2 class="page-title">` ~ title ~ `</h2><p>` ~ c.t("Stand") ~ " " ~
+            e(s.mail.captured) ~ `</p><div class="card"><table class="table"><thead><tr><th>` ~
+            title ~ `</th><th>` ~ c.t("Nachrichten") ~ `</th></tr></thead><tbody>`;
+        foreach (i, label; ["Posteingang", "Gesendet", "Entwürfe", "Papierkorb"])
+            if (s.mail.counts[i] >= 0)
+                body ~= `<tr><th scope="row">` ~ c.t(label) ~ "</th><td>" ~ s.mail.counts[i].to!string ~ "</td></tr>";
+        PageOpts opts;
+        opts.section = "mail";
+        opts.noRight = true;
+        page(res, c, title, body ~ "</tbody></table></div>", opts);
     }
 
     void calendar(HTTPServerRequest req, HTTPServerResponse res)
