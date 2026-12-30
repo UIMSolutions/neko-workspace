@@ -264,3 +264,23 @@ Space-weite Makros: `{@define}`-Blöcke auf einer Seite mit dem Titel **Makros**
 „Berechtigungen“ auf wenige Bearbeiter beschränken, da ihre Definitionen auf anderen Seiten wirken.
 Grenzen: Tiefe 8, 5.000 Schritte, 200 kB Ausgabe. Export und Suche arbeiten mit dem unveränderten Quelltext.
 Externe Bilder werden nicht mehr geladen (nur Anhänge/eigener Server).
+
+## Postfach mit lokalem Ordnerstand
+
+`/apps/emails` öffnet `/mail`. Die Ansicht zeigt die Gesamtzahl der Nachrichten
+je Ordner und den UTC-Zeitpunkt der Erfassung. Sie ist standardmäßig deaktiviert.
+Der erste Ausbauschritt unterstützt ein Postfach pro Workspace-Instanz.
+Verwende getrennte Instanzen und Datenbanken für unterschiedliche Mandanten.
+
+1. Richte das Konto zuerst in Workspace ein und prüfe seine Identität. Die Zuordnung
+   verwendet den exakten Kontonamen. Verwende diesen Namen nicht für andere Personen.
+2. Erzeuge außerhalb des Webservers mit dem [Maildir-Adapter](https://github.com/UIMSolutions/neko-services/tree/main/connectivity/maildir)
+   einen JSON-Stand. Verwende nur vertrauenswürdige lokale Exporte.
+3. Setze `NEKO_MAIL_INSTANCE` auf die eindeutige Instanzkennung und übergib den
+   JSON-Stand als `NEKO_MAIL_FOLDERS`. Starte den Server für jede Aktualisierung neu.
+
+Bei abweichender Instanzkennung oder fehlendem bzw. deaktiviertem Konto
+bricht der Start ab. Andere Nutzer erhalten auch mit Administratorrechten
+keinen Zugriff auf die Ansicht. Nachrichteninhalte, Versand und IMAP sind
+nicht enthalten. Für den Integrationstest nach dem Anwendungsbuild mit
+benachbartem Checkout von neko-services dient `python3 tests/mail.py`.

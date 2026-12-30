@@ -74,8 +74,14 @@ void main()
     else
         seed();
 
+    import std.process : environment;
+    import neko.workspace.infrastructure.mail : parseFolders;
+    import std.exception : enforce;
+    auto mail = parseFolders(environment.get("NEKO_MAIL_INSTANCE", ""), environment.get("NEKO_MAIL_FOLDERS", ""));
+    void checkOwner() { enforce(users.exists(mail.owner) && !users.get(mail.owner).disabled, "Unknown or disabled mailbox owner"); }
+    if (mail.owner.length) { if (pg !is null) pg.withLock(&checkOwner); else checkOwner(); }
     auto router = new URLRouter;
-    registerWebRoutes(router, WebServices(wiki, auth, admin, fileService, parseLang(cfg.defaultLanguage), cfg.projectsOrigin));
+    registerWebRoutes(router, WebServices(wiki, auth, admin, fileService, parseLang(cfg.defaultLanguage), cfg.projectsOrigin, mail));
 
     auto settings = new HTTPServerSettings;
     settings.port = cfg.port;
